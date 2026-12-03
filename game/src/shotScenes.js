@@ -56,9 +56,12 @@ export function stageShot(name, seed) {
   }
 
   if (name === 'play') {
-    // Three fusions and one miss: a round in progress with live feedback.
+    // Three fusions and one miss, then two cards selected for the next
+    // fusion: a round in progress with live feedback AND the next move.
     for (let n = 0; n < 3; n += 1) fuseFirstPair(forge);
     failOnce(forge);
+    const pair = fusiblePairs(forge)[0];
+    if (pair) forge.selected = [forge.hand.indexOf(pair.a), forge.hand.indexOf(pair.b)];
     return { forge, ui };
   }
 
