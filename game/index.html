@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EMBERFORGE: Fuse Words Into New Words — 64 Compounds, 12-Word Goal</title>
+<style>
+  /* Bright parchment forge: paper #FBF6EC, ink #23201A, ember #E4572E, gold #F2D129, teal #2A7F6F. */
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #FBF6EC; }
+  body { font-family: Georgia, 'Times New Roman', serif; color: #23201A; }
+  #app { position: relative; width: 768px; height: 480px; margin: 0 auto; overflow: hidden;
+    background: linear-gradient(180deg, #FBF6EC 0%, #F7ECD4 100%); }
+
+  .head { display: flex; justify-content: space-between; align-items: center;
+    height: 56px; padding: 0 12px; background: #23201A; color: #FBF6EC; }
+  .head.cover { height: 62px; }
+  .brand { display: flex; flex-direction: column; justify-content: center; }
+  .brand-name { font-size: 24px; font-weight: bold; letter-spacing: 2px; color: #F2D129; }
+  .head.cover .brand-name { font-size: 32px; line-height: 1; }
+  .brand-sub { display: none; }
+  .head.cover .brand-sub { display: block; font-size: 13px; line-height: 1.2; color: #F7ECD4; font-style: italic; margin-top: 2px; }
+  .stats { display: flex; gap: 10px; align-items: center; }
+  .stat { display: flex; gap: 5px; align-items: center; font-size: 12px; }
+  .stat-label { font-size: 10px; letter-spacing: 1px; color: #F2D129; font-weight: bold; }
+  .stat-num { font-weight: bold; font-size: 14px; }
+  .stat-num.big { font-size: 16px; }
+  .heat-bar { width: 64px; height: 12px; background: #4a4438; border: 1px solid #F2D129; border-radius: 6px; overflow: hidden; }
+  .heat-fill { height: 100%; }
+  .heat-fill.hot { background: #E4572E; }
+  .heat-fill.warm { background: #F2A129; }
+  .heat-fill.cold { background: #7fb3d5; }
+  .frost { font-size: 11px; color: #a8d8ea; white-space: nowrap; }
+  .spark { font-size: 12px; }
+  .spark.on { color: #F2D129; }
+  .spark.off { color: #5a5344; }
+
+  .strip { display: flex; gap: 16px; align-items: center; height: 28px; padding: 0 12px;
+    background: #F2D129; color: #23201A; font-size: 13px; white-space: nowrap; overflow: hidden; }
+  .strip .rule { font-weight: bold; }
+  .strip .last { overflow: hidden; text-overflow: ellipsis; }
+
+  .stage { padding: 12px 12px 0 12px; }
+  .slots { display: flex; gap: 10px; align-items: center; justify-content: center; }
+  .slot { width: 150px; height: 64px; display: flex; align-items: center; justify-content: center;
+    font-size: 26px; font-weight: bold; border: 3px dashed #b09a6a; border-radius: 10px; color: #b09a6a; background: #fffdf6; }
+  .slot.filled { border-style: solid; border-color: #E4572E; color: #23201A; background: #fff; }
+  .plus { font-size: 30px; font-weight: bold; color: #E4572E; }
+  .fuse-btn { width: 120px; height: 64px; font-size: 22px; font-weight: bold; letter-spacing: 2px;
+    color: #fff; background: #E4572E; border: 3px solid #23201A; border-radius: 10px; cursor: pointer; font-family: inherit; }
+  .fuse-btn:disabled { background: #b9ab8d; border-color: #8a7d63; cursor: default; }
+  .result { height: 110px; text-align: center; padding-top: 8px; }
+  .fused-word { font-size: 54px; font-weight: bold; letter-spacing: 3px; color: #2A7F6F; line-height: 1; }
+  .fused-mean { font-size: 16px; font-style: italic; color: #4a4438; margin-top: 6px; }
+  .fused-fail { font-size: 16px; color: #B03A1E; padding-top: 14px; line-height: 1.35; }
+  .fused-hint { font-size: 16px; color: #6b6252; padding-top: 18px; font-style: italic; }
+
+  .hand { display: flex; gap: 8px; padding: 0 12px; margin-top: 10px; }
+  .card { position: relative; flex: 1; height: 100px; font-size: 20px; font-weight: bold; font-family: inherit;
+    color: #23201A; background: #fffdf6; border: 3px solid #23201A; border-radius: 10px; cursor: pointer;
+    box-shadow: 0 3px 0 #d8c9a3; }
+  .card.long { font-size: 15px; }
+  .card.sel { background: #F2D129; border-color: #E4572E; transform: translateY(-4px); box-shadow: 0 6px 0 #d8c9a3; }
+  .card .key { position: absolute; top: 2px; left: 6px; font-size: 10px; color: #8a7d63; }
+
+  .tray { display: flex; gap: 6px; align-items: center; height: 50px; padding: 0 12px;
+    margin-top: 12px; background: #efe3c2; overflow: hidden; white-space: nowrap; }
+  .tray-label { font-size: 13px; font-weight: bold; letter-spacing: 1px; }
+  .tray-none { font-size: 13px; font-style: italic; color: #6b6252; }
+  .forged-chip { font-size: 13px; font-weight: bold; color: #fff; background: #2A7F6F;
+    padding: 3px 8px; border-radius: 20px; }
+
+  .foot { height: 28px; display: flex; align-items: center; justify-content: center;
+    font-size: 12px; color: #6b6252; letter-spacing: 0.5px; }
+
+  .overlay { position: absolute; inset: 0; z-index: 10; background: rgba(35,32,26,0.55);
+    display: flex; align-items: center; justify-content: center; }
+  .panel { width: 700px; max-height: 452px; overflow: hidden; background: #FBF6EC;
+    border: 4px solid #23201A; border-radius: 12px; padding: 14px 18px; }
+  .panel-title { font-size: 24px; font-weight: bold; letter-spacing: 1px; color: #E4572E; margin-bottom: 8px; }
+  .how-line { font-size: 15px; line-height: 1.45; margin: 5px 0; }
+  .panel-btn { display: block; margin: 12px auto 0 auto; padding: 8px 22px; font-size: 16px; font-weight: bold;
+    font-family: inherit; color: #fff; background: #E4572E; border: 3px solid #23201A; border-radius: 8px; cursor: pointer; }
+  .codex-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; }
+  .codex-cell { font-size: 11px; font-weight: bold; text-align: center; padding: 5px 1px;
+    background: #e8dcc0; color: #8a7d63; border-radius: 5px; border: 1px solid #d8c9a3; }
+  .codex-cell.found { background: #F2D129; color: #23201A; border-color: #E4572E; }
+  .codex-foot { font-size: 13px; font-style: italic; color: #6b6252; margin-top: 8px; text-align: center; }
+  .end-stats { display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .end-stat { font-size: 15px; font-weight: bold; background: #23201A; color: #F2D129;
+    padding: 5px 10px; border-radius: 6px; }
+  .diag { background: #fff; border: 2px solid #E4572E; border-radius: 8px; padding: 10px 12px; }
+  .diag-line { font-size: 15px; line-height: 1.4; margin: 4px 0; }
+  .diag-line.fix { font-weight: bold; color: #2A7F6F; }
+  .missed-title { font-size: 14px; font-weight: bold; margin-top: 10px; letter-spacing: 1px; }
+  .missed-line { font-size: 14px; line-height: 1.4; margin: 3px 0; }
+
+  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
